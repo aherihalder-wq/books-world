@@ -658,3 +658,19 @@
 .library-loading {
   min-height: 80vh;
 }
+
+/* Phones: categories become one swipeable row */
+@media (max-width: 720px) {
+  .chips {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    margin-left: -16px;
+    margin-right: -16px;
+    padding: 0 16px 4px;
+    scrollbar-width: none;
+  }
+  .chips > * {
+    flex: none;
+  }
+}
