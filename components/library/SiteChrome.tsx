@@ -25,11 +25,14 @@ export function SiteHeader() {
     <header className="site-header">
       <Logo name={data.settings.libraryName} />
       <nav aria-label="Main">
-        <a href="/#shelves">Shelves</a>
-        <a href="/#about">About the author</a>
-        <Link href="/studio" className="lock-link" aria-label="Studio (private)" title="Studio">
-          <Icon name="lock" size={15} />
-        </Link>
+        <Link href="/#shelves">Shelves</Link>
+        <Link href="/#about">About the author</Link>
+        {/* The studio only exists on your own computer, not on the published website */}
+        {process.env.NEXT_PUBLIC_STATIC_SITE !== "1" && (
+          <Link href="/studio" className="lock-link" aria-label="Studio (private)" title="Studio">
+            <Icon name="lock" size={15} />
+          </Link>
+        )}
       </nav>
     </header>
   );

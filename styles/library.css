@@ -632,7 +632,7 @@
     max-width: 260px;
     margin: 0 auto;
   }
-  .site-header nav a[href="/#shelves"] {
+  .site-header nav a[href$="#shelves"] {
     display: none;
   }
 }

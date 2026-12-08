@@ -1,0 +1,56 @@
+# Publishes the public library to GitHub Pages every time you push to main.
+# The private studio is NOT published: it stays on your own computer.
+name: Publish library to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # The package list was made on Windows; add Next's compiler for the Linux build machine
+      - run: npm install --no-save @next/swc-linux-x64-gnu@16.5.1
+
+      - name: Leave out the private studio
+        run: rm -rf app/studio app/login app/api proxy.ts lib/server
+
+      - name: Build the library as plain web pages
+        run: npm run build
+        env:
+          PAGES_BASE_PATH: /${{ github.event.repository.name }}
+          NEXT_PUBLIC_STATIC_SITE: "1"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
