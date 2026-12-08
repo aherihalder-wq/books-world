@@ -27,12 +27,9 @@ export function SiteHeader() {
       <nav aria-label="Main">
         <Link href="/#shelves">Shelves</Link>
         <Link href="/#about">About the author</Link>
-        {/* The studio only exists on your own computer, not on the published website */}
-        {process.env.NEXT_PUBLIC_STATIC_SITE !== "1" && (
-          <Link href="/studio" className="lock-link" aria-label="Studio (private)" title="Studio">
-            <Icon name="lock" size={15} />
-          </Link>
-        )}
+        <Link href="/studio" className="lock-link" aria-label="Studio (private)" title="Studio">
+          <Icon name="lock" size={15} />
+        </Link>
       </nav>
     </header>
   );

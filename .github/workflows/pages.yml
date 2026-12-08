@@ -1,5 +1,5 @@
 # Publishes the public library to GitHub Pages every time you push to main.
-# The private studio is NOT published: it stays on your own computer.
+# The studio is included but locked: it only opens with your GitHub key.
 name: Publish library to GitHub Pages
 
 on:
@@ -32,13 +32,15 @@ jobs:
       # The package list was made on Windows; add Next's compiler for the Linux build machine
       - run: npm install --no-save @next/swc-linux-x64-gnu@16.5.1
 
-      - name: Leave out the private studio
-        run: rm -rf app/studio app/login app/api proxy.ts lib/server
+      - name: Leave out the parts that need a server (the password login used on your computer)
+        run: rm -rf app/login app/api proxy.ts lib/server
 
       - name: Build the library as plain web pages
         run: npm run build
         env:
           PAGES_BASE_PATH: /${{ github.event.repository.name }}
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+          NEXT_PUBLIC_GH_REPO: ${{ github.repository }}
           NEXT_PUBLIC_STATIC_SITE: "1"
 
       - uses: actions/upload-pages-artifact@v3

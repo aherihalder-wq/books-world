@@ -37,6 +37,8 @@ export function resolveSrc(src: string | null | undefined, media: MediaAsset[]):
     const [, kind, palette] = src.split(":");
     return artUri(kind as ArtKind, palette as PaletteId);
   }
+  // Pictures published to the website live next to it, in /media/
+  if (src.startsWith("file:")) return `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/${src.slice(5)}`;
   if (src.startsWith("media:")) {
     const asset = media.find((m) => m.id === src.slice(6));
     if (!asset) return "";

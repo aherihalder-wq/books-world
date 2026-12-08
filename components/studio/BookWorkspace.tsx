@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChapterEditor, type SaveState } from "@/components/editor/ChapterEditor";
 import { FreePagesEditor } from "@/components/editor/FreePages";
 import { BookSpine } from "@/components/library/BookOnShelf";
@@ -17,6 +17,16 @@ import { MediaPickerModal } from "./MediaBrowser";
 import { Confirm, ThemePicker, VisibilityPicker } from "./Pickers";
 
 type Panel = { kind: "details" } | { kind: "cover" } | { kind: "front" } | { kind: "chapter"; id: string };
+
+/** Reads the book id from the address (?id=…) and opens its workspace. */
+export function BookWorkspacePage() {
+  const [id, setId] = useState<string | null>(null);
+  useEffect(() => {
+    setId(new URLSearchParams(window.location.search).get("id") ?? "");
+  }, []);
+  if (id === null) return null;
+  return <BookWorkspace key={id} id={id} />;
+}
 
 export function BookWorkspace({ id }: { id: string }) {
   const { data, ready, publishBook, addChapter, deleteChapter, moveChapter, updateChapter, updateBook } = useLibrary();

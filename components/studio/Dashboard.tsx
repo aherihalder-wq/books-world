@@ -95,7 +95,7 @@ export function Dashboard() {
         <ul className="book-grid">
           {list.map((b) => (
             <li key={b.id} className="book-card">
-              <Link href={`/studio/books/${b.id}`} className="book-card-cover" aria-label={`Edit ${b.title}`}>
+              <Link href={`/studio/book?id=${b.id}`} className="book-card-cover" aria-label={`Edit ${b.title}`}>
                 <BookCover book={b} showAuthor={false} />
               </Link>
               <div className="book-card-body">
@@ -104,12 +104,12 @@ export function Dashboard() {
                   {b.visibility !== "public" && <span className="pill pill-private">{b.visibility === "private" ? "Private" : "Unlisted"}</span>}
                   {b.series === "ongoing" && <span className="pill">Ongoing</span>}
                 </div>
-                <h3><Link href={`/studio/books/${b.id}`}>{b.title}</Link></h3>
+                <h3><Link href={`/studio/book?id=${b.id}`}>{b.title}</Link></h3>
                 <p className="book-card-meta">
                   {shelfName(b.shelfId)} · {b.chapters.length} {b.chapters.length === 1 ? "chapter" : "chapters"} · edited {timeAgo(b.updatedAt)}
                 </p>
                 <div className="book-card-actions">
-                  <Link href={`/studio/books/${b.id}`} className="btn btn-sm"><Icon name="edit" size={14} /> Edit</Link>
+                  <Link href={`/studio/book?id=${b.id}`} className="btn btn-sm"><Icon name="edit" size={14} /> Edit</Link>
                   <a href={`/book/${b.slug}${b.status === "published" && b.visibility !== "private" ? "" : "?preview=1"}`} target="_blank" rel="noreferrer" className="btn btn-sm btn-ghost">
                     <Icon name="eye" size={14} /> {b.status === "published" ? "View" : "Preview"}
                   </a>
@@ -163,7 +163,7 @@ function NewBookModal({ onClose }: { onClose: () => void }) {
   const create = (e: React.FormEvent) => {
     e.preventDefault();
     const b = createBook({ title: title.trim() || "Untitled Book", subtitle: subtitle.trim(), shelfId, theme });
-    router.push(`/studio/books/${b.id}`);
+    router.push(`/studio/book?id=${b.id}`);
   };
 
   return (

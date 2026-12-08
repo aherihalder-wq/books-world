@@ -235,7 +235,7 @@ function ReaderInner({ book, preview }: { book: Book; preview: boolean }) {
       {preview && (
         <div className="preview-banner">
           Preview: drafts are visible only to you.{" "}
-          {process.env.NEXT_PUBLIC_STATIC_SITE !== "1" && <Link href={`/studio/books/${book.id}${pos.section >= 0 ? `?chapter=${pos.section + 1}` : "?panel=details"}`}>Back to editing</Link>}
+          <Link href={`/studio/book?id=${book.id}${pos.section >= 0 ? `&chapter=${pos.section + 1}` : "&panel=details"}`}>Back to editing</Link>
         </div>
       )}
 

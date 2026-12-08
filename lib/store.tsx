@@ -10,6 +10,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { JSONContent } from "@tiptap/react";
 import { slugify, uid } from "./content";
+import { BASE_PATH, getKey, IS_STATIC_SITE, type PublishedLibrary } from "./publish";
 import { SEED_DATA, SEED_MEDIA } from "./seed";
 import type { Book, Chapter, LibraryData, MediaAsset, Shelf, SiteSettings } from "./types";
 
@@ -71,43 +72,79 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  // Load saved library once, in the browser.
+  // Visitors to the live website only read: they see what you published, and nothing is saved for them.
+  const [readOnly, setReadOnly] = useState(false);
+
+  // Load the library once, in the browser.
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(DATA_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as LibraryData;
-        if (parsed?.version === 1) setData(parsed);
+    let cancelled = false;
+    const loadPublished = async (): Promise<boolean> => {
+      try {
+        const res = await fetch(`${BASE_PATH}/library.json`, { cache: "no-store" });
+        if (!res.ok) return false;
+        const lib = (await res.json()) as PublishedLibrary;
+        if (cancelled || lib?.version !== 1) return false;
+        setData(lib.data);
+        setMedia(lib.media);
+        return true;
+      } catch {
+        return false;
       }
-      const rawMedia = localStorage.getItem(MEDIA_KEY);
-      if (rawMedia) setMedia(JSON.parse(rawMedia));
-    } catch {
-      /* corrupted storage: fall back to sample library */
-    }
-    setReady(true);
+    };
+    (async () => {
+      let local = false;
+      try {
+        const raw = localStorage.getItem(DATA_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as LibraryData;
+          if (parsed?.version === 1) {
+            local = true;
+            if (!(IS_STATIC_SITE && !getKey())) setData(parsed);
+          }
+        }
+        const rawMedia = localStorage.getItem(MEDIA_KEY);
+        if (rawMedia && !(IS_STATIC_SITE && !getKey())) setMedia(JSON.parse(rawMedia));
+      } catch {
+        /* corrupted storage: fall back to sample library */
+      }
+      if (IS_STATIC_SITE) {
+        if (!getKey()) {
+          // A visitor: show what has been published
+          setReadOnly(true);
+          await loadPublished();
+        } else if (!local) {
+          // You, on a new device: start from what you have published
+          await loadPublished();
+        }
+      }
+      if (!cancelled) setReady(true);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // Save on every change, but only once the saved library has been loaded:
   // otherwise the sample library would overwrite your work on page load.
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || readOnly) return;
     try {
       localStorage.setItem(DATA_KEY, JSON.stringify(data));
       setSaveError(null);
     } catch {
       setSaveError("Your browser's storage is full. Remove some large images from the media library.");
     }
-  }, [data, ready]);
+  }, [data, ready, readOnly]);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || readOnly) return;
     try {
       localStorage.setItem(MEDIA_KEY, JSON.stringify(media));
       setSaveError(null);
     } catch {
       setSaveError("Your browser's storage is full. That image could not be saved. Try a smaller file.");
     }
-  }, [media, ready]);
+  }, [media, ready, readOnly]);
 
   // Keep other open tabs (e.g. a preview tab) in sync.
   useEffect(() => {

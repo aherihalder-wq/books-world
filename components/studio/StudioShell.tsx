@@ -4,7 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "@/components/library/SiteChrome";
 import { Icon } from "@/components/ui/Icon";
+import { useEffect, useState } from "react";
+import { BASE_PATH, forgetKey, getKey, IS_STATIC_SITE } from "@/lib/publish";
 import { useLibrary } from "@/lib/store";
+import { KeyGate, PublishButton } from "./Publish";
 
 const NAV = [
   { href: "/studio", label: "My books", icon: "book" },
@@ -15,8 +18,17 @@ const NAV = [
 export function StudioShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const { data, saveError } = useLibrary();
+  // On the live website the studio is locked until you unlock it with your GitHub key.
+  // (On your computer, the studio password already protects it.)
+  const [unlocked, setUnlocked] = useState<boolean | null>(IS_STATIC_SITE ? null : true);
+  useEffect(() => {
+    if (IS_STATIC_SITE) setUnlocked(!!getKey());
+  }, []);
+  if (unlocked === null) return null;
+  if (!unlocked) return <KeyGate />;
+
   // The book workspace uses the full screen
-  if (path.startsWith("/studio/books/")) return <>{children}{saveError && <div className="toast">{saveError}</div>}</>;
+  if (path.startsWith("/studio/book")) return <>{children}{saveError && <div className="toast">{saveError}</div>}</>;
 
   return (
     <div className="studio">
@@ -34,19 +46,21 @@ export function StudioShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
         <div className="studio-side-foot">
+          <PublishButton />
           <Link href="/" className="btn btn-sm" target="_blank">
             <Icon name="external" size={14} /> View public library
           </Link>
           <button
             className="btn btn-sm btn-ghost"
             onClick={async () => {
-              await fetch("/api/logout", { method: "POST" });
-              window.location.assign("/");
+              forgetKey();
+              if (!IS_STATIC_SITE) await fetch("/api/logout", { method: "POST" }).catch(() => {});
+              window.location.assign(`${BASE_PATH}/`);
             }}
           >
             <Icon name="lock" size={14} /> Lock studio
           </button>
-          <p>Only you can open the studio (it asks for your password). Your books are saved in this browser.</p>
+          <p>Only you can open the studio. Your work saves in this browser; <strong>Publish to website</strong> puts your published books online.</p>
         </div>
       </aside>
       <main className="studio-main">{children}</main>

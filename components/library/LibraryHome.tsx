@@ -10,7 +10,7 @@ import { Bookcase } from "./Bookcase";
 import { SiteFooter, SiteHeader, SOCIALS } from "./SiteChrome";
 
 export function LibraryHome() {
-  const { data } = useLibrary();
+  const { data, ready } = useLibrary();
   const [query, setQuery] = useState("");
   const [shelfFilter, setShelfFilter] = useState<string>("all");
 
@@ -38,6 +38,16 @@ export function LibraryHome() {
     [shelves, books]
   );
   const shown = (results ?? ordered).filter((b) => shelfFilter === "all" || b.shelfId === shelfFilter);
+
+  // Wait for the library to load, so visitors never see the wrong books flash by
+  if (!ready) {
+    return (
+      <div className="library">
+        <SiteHeader />
+        <div className="library-loading" aria-busy="true" />
+      </div>
+    );
+  }
 
   return (
     <div className="library">
