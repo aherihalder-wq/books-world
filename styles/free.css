@@ -1,0 +1,338 @@
+/* =========================================================
+   Free pages: text and pictures placed anywhere
+   (shared by the editor and the reader)
+   ========================================================= */
+
+.free-page {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  container-type: inline-size;
+  overflow: hidden;
+  line-height: 1.5;
+  font-family: var(--f-reading);
+  color: var(--ink);
+  background:
+    var(--grain),
+    var(--page, #fbf7ee);
+  background-size: 160px, auto;
+}
+.placed {
+  position: absolute;
+  transform-origin: center;
+  /* text scales with the page, so it looks the same in the editor and the reader */
+  font-size: 2.7cqw;
+}
+.free-text {
+  font-size: 1em;
+}
+.free-text :is(p, h2, h3, li, blockquote) {
+  margin: 0 0 0.55em;
+  text-indent: 0;
+  font-size: 1em;
+  line-height: 1.5;
+}
+.free-text :is(p, li):last-child {
+  margin-bottom: 0;
+}
+.free-text h2 {
+  font-family: var(--f-display);
+  font-weight: 500;
+  font-size: 1.7em;
+  line-height: 1.15;
+}
+.free-text h3 {
+  font-family: var(--f-display);
+  font-weight: 500;
+  font-size: 1.3em;
+  line-height: 1.2;
+}
+.free-text blockquote {
+  margin-left: 0;
+  padding-left: 0.8em;
+  border-left: 2px solid var(--line-strong);
+  font-style: italic;
+}
+.free-text :is(ul, ol) {
+  margin: 0 0 0.55em;
+  padding-left: 1.3em;
+}
+.free-text hr {
+  border: 0;
+  text-align: center;
+  margin: 0.6em 0;
+}
+.free-text hr::after {
+  content: "❧";
+  color: var(--muted);
+}
+.free-img {
+  width: 100%;
+  height: 100%;
+}
+.free-img img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 2px;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.free-img.frame-border {
+  padding: 2%;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(43, 30, 22, 0.18);
+}
+.free-img.frame-polaroid {
+  padding: 5% 5% 16%;
+  background: #fff;
+  box-shadow: 0 6px 16px rgba(43, 30, 22, 0.22);
+}
+.free-img.frame-tape {
+  position: relative;
+  box-shadow: 0 4px 10px rgba(43, 30, 22, 0.18);
+}
+.free-img.frame-tape::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -4%;
+  left: 50%;
+  width: 34%;
+  height: 9%;
+  min-height: 12px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: rgba(240, 228, 196, 0.8);
+  box-shadow: 0 1px 2px rgba(43, 30, 22, 0.15);
+}
+
+/* ---------- In the reader ---------- */
+.free-sheet {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  break-inside: avoid;
+  margin: 0 auto 28px;
+  max-width: 680px;
+}
+.free-sheet .free-page {
+  box-shadow: 0 1px 0 rgba(43, 30, 22, 0.06);
+}
+/* Paged reading: each free page fills one whole page of the book */
+.paged .free-sheet {
+  height: calc(var(--page-h) - 2px);
+  margin: 0;
+  max-width: none;
+}
+.paged .free-sheet .free-page {
+  width: min(100%, calc((var(--page-h) - 2px) * 0.75));
+  box-shadow: none;
+}
+
+/* ---------- In the editor ---------- */
+.free-editor {
+  position: relative;
+}
+.free-hint {
+  margin: 0;
+  padding: 6px 4px 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.free-pages {
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+  padding: 24px 0 60px;
+}
+.free-page-wrap {
+  width: min(100%, 680px);
+}
+.free-page-bar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.free-page--edit {
+  border-radius: 3px;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 18px 40px -18px rgba(43, 30, 22, 0.35);
+  cursor: text;
+}
+.free-page-wrap.is-current .free-page--edit {
+  box-shadow:
+    0 0 0 2px rgba(125, 147, 168, 0.45),
+    0 18px 40px -18px rgba(43, 30, 22, 0.35);
+}
+.free-page--edit.is-drop {
+  box-shadow: 0 0 0 3px var(--sage-deep), 0 18px 40px -18px rgba(43, 30, 22, 0.35);
+}
+.free-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-family: var(--f-ui);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+  pointer-events: none;
+}
+.free-add-page {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 22px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--r-md);
+  background: transparent;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.free-add-page:hover {
+  border-color: var(--sage-deep);
+  color: var(--ink);
+}
+
+/* Placed things while editing */
+.free-page--edit .placed {
+  outline: 1px dashed transparent;
+  outline-offset: 4px;
+}
+.free-page--edit .placed:hover {
+  outline-color: rgba(125, 147, 168, 0.6);
+}
+.free-page--edit .placed.is-selected {
+  outline: 1.5px solid var(--dusty-blue-deep);
+}
+.free-page--edit .placed--image {
+  cursor: grab;
+}
+.free-page--edit .placed.is-dragging {
+  cursor: grabbing;
+  opacity: 0.92;
+}
+.free-text-prose {
+  min-height: 1.5em;
+  outline: none;
+  cursor: text;
+}
+.free-text-prose p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: var(--muted);
+  pointer-events: none;
+}
+.placed-move,
+.placed-resize {
+  position: absolute;
+  z-index: 5;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.placed:hover .placed-move,
+.placed:hover .placed-resize,
+.placed.is-selected .placed-move,
+.placed.is-selected .placed-resize {
+  opacity: 1;
+}
+.placed-move {
+  top: -14px;
+  left: -14px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--espresso);
+  color: var(--ivory);
+  cursor: move;
+  touch-action: none;
+}
+.placed-resize {
+  right: -7px;
+  bottom: -7px;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 0 0 1.5px var(--dusty-blue-deep);
+  cursor: nwse-resize;
+  touch-action: none;
+}
+.placed--text .placed-resize {
+  bottom: auto;
+  top: 50%;
+  margin-top: -7px;
+  cursor: ew-resize;
+}
+.placed-tools {
+  position: absolute;
+  z-index: 6;
+  bottom: calc(100% + 12px);
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  box-shadow: var(--shadow-md, 0 6px 18px rgba(43, 30, 22, 0.18));
+  font-family: var(--f-ui);
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: default;
+}
+.placed-tools .tb-btn {
+  min-width: 28px;
+  height: 28px;
+  font-size: 15px;
+}
+.placed-tools .tb-select {
+  height: 28px;
+}
+.tb-danger:hover:not(:disabled) {
+  color: #b5463a;
+}
+
+/* Rename the book from the top bar */
+.ws-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 2px 8px;
+  border-radius: 6px;
+  color: var(--muted);
+  cursor: text;
+  transition: background 0.15s;
+}
+.ws-name:hover,
+.ws-name:focus-within {
+  background: rgba(43, 30, 22, 0.06);
+}
+.ws-name input {
+  min-width: 0;
+  max-width: 42vw;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-family: var(--f-display);
+  font-weight: 500;
+  font-size: 18px;
+  color: var(--ink);
+  outline: none;
+}

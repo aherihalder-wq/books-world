@@ -1,0 +1,656 @@
+/* =========================================================
+   Public library: header, hero, bookcase, shelves, about
+   ========================================================= */
+
+.library {
+  min-height: 100vh;
+  background:
+    radial-gradient(1200px 500px at 50% -120px, rgba(255, 255, 255, 0.9), transparent 70%),
+    var(--ivory);
+}
+
+/* ---------- Header ---------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px clamp(16px, 4vw, 48px);
+  background: color-mix(in srgb, var(--ivory) 86%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  font-family: var(--f-display);
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--espresso);
+}
+.site-header nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2.5vw, 28px);
+  font-size: 14px;
+}
+.site-header nav a:not(.btn) {
+  text-decoration: none;
+  color: var(--ink-soft);
+}
+.site-header nav a:not(.btn):hover {
+  color: var(--ink);
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: clamp(40px, 8vw, 88px) clamp(16px, 4vw, 32px) 36px;
+  text-align: center;
+}
+.eyebrow {
+  margin: 0 0 14px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.hero h1 {
+  margin: 0 auto;
+  max-width: 860px;
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: clamp(34px, 5.6vw, 64px);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  color: var(--espresso);
+  text-wrap: balance;
+  font-variation-settings: "SOFT" 50, "opsz" 144;
+}
+.hero h1 em {
+  font-style: italic;
+  color: var(--walnut);
+  font-variation-settings: "SOFT" 100, "WONK" 1, "opsz" 144;
+}
+.hero-sub {
+  max-width: 560px;
+  margin: 20px auto 32px;
+  font-family: var(--f-reading);
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 560px;
+  height: 52px;
+  margin: 0 auto;
+  padding: 0 10px 0 18px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-sm);
+  color: var(--muted);
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+.search:focus-within {
+  border-color: var(--dusty-blue);
+  box-shadow: 0 0 0 4px rgba(125, 147, 168, 0.18), var(--shadow-sm);
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 16px;
+  color: var(--ink);
+}
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 22px;
+}
+
+/* ---------- The room & one continuous 3D bookcase ---------- */
+.room {
+  padding: 34px clamp(8px, 3vw, 40px) 90px;
+  overflow-x: clip;
+  background:
+    radial-gradient(900px 340px at 50% 0, rgba(255, 244, 222, 0.7), transparent 70%),
+    linear-gradient(180deg, var(--ivory), var(--cream) 30%, var(--cream));
+}
+.case-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  max-width: 1260px;
+  margin: 0 auto 26px;
+  font-family: var(--f-reading);
+  font-style: italic;
+  font-size: 18px;
+  color: var(--ink-soft);
+}
+.bookcase {
+  --shelf-h: 236px;
+  --plank: 26px;
+  --head: 44px;
+  --row: calc(var(--shelf-h) + var(--head) + var(--plank));
+  --side: 26px;
+  position: relative;
+  max-width: 1260px;
+  margin: 0 auto;
+  padding: 20px 20px 0;
+  border-radius: 8px 8px 2px 2px;
+  /* the front frame of the case */
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.14), transparent 1.6%, transparent 98.4%, rgba(0, 0, 0, 0.18)),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.04) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #b58c63, #8e6844);
+  box-shadow:
+    0 2px 0 rgba(255, 255, 255, 0.25) inset,
+    0 40px 70px -24px rgba(43, 30, 22, 0.5),
+    0 10px 24px rgba(43, 30, 22, 0.2);
+}
+.bookcase::before {
+  /* crown moulding */
+  content: "";
+  position: absolute;
+  left: -12px;
+  right: -12px;
+  top: -16px;
+  height: 22px;
+  border-radius: 4px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.3), transparent 30%),
+    linear-gradient(180deg, #c9a37a, #9c7550);
+  box-shadow: 0 5px 10px rgba(43, 30, 22, 0.3);
+}
+.case-inner {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  min-height: var(--row);
+  padding: 0 calc(var(--side) + 6px);
+  /* back wall with a shadow under every plank, then the planks themselves */
+  background:
+    linear-gradient(
+      180deg,
+      transparent calc(100% - var(--plank)),
+      #d2ab7e calc(100% - var(--plank)),
+      #b88f63 calc(100% - var(--plank) + 9px),
+      #8e6844 calc(100% - var(--plank) + 9px),
+      #7a5638 calc(100% - 4px),
+      #5c3f28 100%
+    ),
+    linear-gradient(180deg, rgba(43, 30, 22, 0.42), rgba(43, 30, 22, 0.12) 22px, transparent 52px),
+    radial-gradient(600px 160px at 50% 20%, rgba(255, 248, 232, 0.5), transparent 70%),
+    var(--grain),
+    linear-gradient(180deg, #ddcfb7, #e9dfcc 50%, #e2d5bf);
+  background-size: 100% var(--row), 100% var(--row), 100% var(--row), 160px, 100% var(--row);
+  background-repeat: repeat-y, repeat-y, repeat-y, repeat, repeat-y;
+}
+/* The inner side walls, seen at an angle: they give the case its depth */
+.case-wall {
+  position: absolute;
+  z-index: 1;
+  top: 20px;
+  bottom: 0;
+  width: var(--side);
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 calc(var(--row) - var(--plank)), rgba(0, 0, 0, 0.18) calc(var(--row) - var(--plank)) var(--row)),
+    linear-gradient(90deg, #8a6442, #b08660);
+}
+.case-wall--left {
+  left: 20px;
+  clip-path: polygon(0 0, 100% 14px, 100% 100%, 0 100%);
+  box-shadow: inset -6px 0 10px rgba(0, 0, 0, 0.15);
+}
+.case-wall--right {
+  right: 20px;
+  transform: scaleX(-1);
+  clip-path: polygon(0 0, 100% 14px, 100% 100%, 0 100%);
+}
+.case-base {
+  height: 26px;
+  margin: 0 -20px;
+  border-radius: 0 0 4px 4px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 4px),
+    linear-gradient(180deg, #9c7550, #6e4d32);
+  box-shadow: 0 12px 18px -6px rgba(43, 30, 22, 0.45);
+}
+
+/* Every book (and decoration) sits in a slot exactly one shelf high */
+.case-slot {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  height: var(--row);
+  padding: var(--head) 1.5px calc(var(--plank) - 7px);
+  perspective: 900px;
+}
+.case-slot--decor {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+/* ---------- Books on the shelf ---------- */
+.shelf-book {
+  position: relative;
+  display: block;
+  flex: none;
+  text-decoration: none;
+  transform-origin: bottom center;
+  transform-style: preserve-3d;
+  transition: transform 0.45s var(--ease), filter 0.35s;
+}
+.shelf-book:hover,
+.shelf-book:focus-visible {
+  z-index: 6;
+}
+.shelf-book:focus-visible {
+  outline: none;
+}
+.shelf-book:focus-visible .spine,
+.shelf-book:focus-visible .cover {
+  outline: 2px solid var(--dusty-blue-deep);
+  outline-offset: 3px;
+}
+
+/* Spines: the book lifts up and slides out towards you */
+.shelf-book--spine:hover,
+.shelf-book--spine:focus-visible {
+  transform: translateY(-20px) translateZ(40px) rotateX(-6deg) rotateZ(-1.5deg);
+}
+.shelf-book--spine:hover .spine,
+.shelf-book--spine:focus-visible .spine {
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.12),
+    inset 0 2px 0 rgba(255, 255, 255, 0.14),
+    0 18px 22px rgba(43, 30, 22, 0.35);
+}
+/* the top edge of the pages, visible once the book tips forward */
+.spine-top {
+  position: absolute;
+  z-index: 1;
+  left: 2px;
+  right: 2px;
+  top: 0;
+  height: 9px;
+  border-radius: 2px 2px 0 0;
+  background:
+    repeating-linear-gradient(90deg, rgba(120, 100, 80, 0.25) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #fbf6ea, #e9dfcd);
+  transform-origin: bottom center;
+  transform: translateY(0) rotateX(90deg);
+  opacity: 0;
+  transition: transform 0.45s var(--ease), opacity 0.3s;
+}
+.shelf-book--spine:hover .spine-top,
+.shelf-book--spine:focus-visible .spine-top {
+  transform: translateY(-8px) rotateX(55deg);
+  opacity: 1;
+}
+
+/* Face-out covers: the cover hinges open and a page lifts */
+.shelf-book--face {
+  margin: 0 10px;
+}
+.face-book {
+  position: relative;
+  display: block;
+  perspective: 620px;
+  perspective-origin: 20% 40%;
+}
+.shelf-face {
+  position: relative;
+  z-index: 3;
+  height: calc(var(--shelf-h) * var(--h, 0.92));
+  width: auto;
+  transform-origin: left center;
+  transition: transform 0.6s var(--ease), box-shadow 0.6s;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.06),
+    6px 6px 14px rgba(43, 30, 22, 0.28),
+    0 2px 2px rgba(43, 30, 22, 0.2);
+}
+.face-pages,
+.face-leaf {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 2px;
+  right: 4px;
+  border-radius: 0 3px 3px 0;
+  transform-origin: left center;
+}
+.face-pages {
+  z-index: 1;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 9px, rgba(120, 100, 80, 0.12) 9px 10px),
+    linear-gradient(90deg, #e6dccb, #fbf7ee 14%, #f6efe2);
+  box-shadow:
+    3px 0 0 -1px #efe6d6,
+    5px 0 0 -2px #e2d7c4,
+    6px 6px 14px rgba(43, 30, 22, 0.25);
+}
+.face-leaf {
+  z-index: 2;
+  background: linear-gradient(90deg, #efe7d8, #fdf9f1 30%, #f6efe2);
+  box-shadow: 0 0 0 1px rgba(120, 100, 80, 0.08);
+  transition: transform 0.7s var(--ease) 0.05s;
+}
+.shelf-book--face:hover,
+.shelf-book--face:focus-visible {
+  transform: translateY(-12px) translateZ(30px);
+}
+.shelf-book--face:hover .shelf-face,
+.shelf-book--face:focus-visible .shelf-face {
+  transform: rotateY(-48deg);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.06),
+    -10px 8px 20px rgba(43, 30, 22, 0.3);
+}
+.shelf-book--face:hover .face-leaf,
+.shelf-book--face:focus-visible .face-leaf {
+  transform: rotateY(-26deg);
+}
+
+/* Clicking: pulled forward off the shelf, then the book opens */
+.shelf-book.is-pulling {
+  transform: translateY(-30px) translateZ(120px) scale(1.08) !important;
+  z-index: 8;
+  transition: transform 0.42s var(--ease);
+}
+
+/* ---------- Name tag on hover ---------- */
+.book-tag {
+  position: absolute;
+  z-index: 10;
+  left: 50%;
+  bottom: calc(100% + 16px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  width: max-content;
+  max-width: 230px;
+  padding: 8px 14px 9px;
+  border-radius: 10px;
+  background: var(--espresso);
+  color: var(--ivory);
+  text-align: center;
+  box-shadow: 0 10px 24px rgba(43, 30, 22, 0.35);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, 6px) scale(0.96);
+  transition: opacity 0.18s, transform 0.25s var(--ease), visibility 0s 0.18s;
+}
+.book-tag::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 10px;
+  height: 10px;
+  background: var(--espresso);
+  transform: translateX(-50%) rotate(45deg);
+}
+.book-tag strong {
+  font-family: var(--f-display);
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 1.15;
+}
+.book-tag em {
+  font-family: var(--f-reading);
+  font-size: 13px;
+  opacity: 0.8;
+}
+.book-tag small {
+  margin-top: 3px;
+  font-family: var(--f-ui);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  opacity: 0.65;
+}
+.shelf-book:hover .book-tag,
+.shelf-book:focus-visible .book-tag {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+  transform: translate(-50%, 0) scale(1);
+}
+.shelf-book.is-pulling .book-tag {
+  opacity: 0;
+}
+
+/* ---------- Decorations ---------- */
+.decor {
+  flex: none;
+  align-self: flex-end;
+}
+.decor-plant {
+  width: 74px;
+  height: 124px;
+}
+.decor-bookend {
+  width: 28px;
+  height: 92px;
+}
+.decor-candle {
+  width: 22px;
+  height: 84px;
+}
+.decor-frame {
+  width: 116px;
+  height: 140px;
+  padding: 10px;
+  background: #f8f3ea;
+  border: 6px solid #3b2f2f;
+  box-shadow: 4px 6px 12px rgba(43, 30, 22, 0.3);
+  transform: rotate(-3deg);
+  transform-origin: bottom left;
+}
+.decor-frame > div {
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+}
+.decor-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.decor-stack > span {
+  display: block;
+  height: 17px;
+  border-radius: 2px;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+.decor-stack > span:nth-child(3) {
+  transform: translateX(6px);
+}
+.decor-mug {
+  width: 34px;
+  height: 34px;
+  margin-bottom: 2px;
+}
+/* ---------- About ---------- */
+.about {
+  display: grid;
+  grid-template-columns: minmax(220px, 360px) 1fr;
+  align-items: center;
+  gap: clamp(32px, 6vw, 80px);
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: clamp(64px, 10vw, 120px) clamp(20px, 4vw, 40px);
+}
+.about-art {
+  position: relative;
+}
+.about-portrait {
+  aspect-ratio: 4 / 5;
+  background-size: cover;
+  background-position: center;
+  border: 12px solid #fff;
+  border-bottom-width: 48px;
+  box-shadow: var(--shadow-md);
+  transform: rotate(-2.5deg);
+}
+.about-tape {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 96px;
+  height: 26px;
+  transform: translateX(-50%) rotate(3deg);
+  background: rgba(201, 176, 130, 0.55);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.about-text h2 {
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 400;
+  font-size: clamp(32px, 4.4vw, 48px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--espresso);
+}
+.roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0;
+}
+.about-bio {
+  max-width: 560px;
+  font-family: var(--f-reading);
+  font-size: 19px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+.about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+/* ---------- Footer ---------- */
+.site-footer {
+  padding: 48px clamp(20px, 4vw, 48px) 28px;
+  background: var(--espresso);
+  color: rgba(251, 247, 239, 0.75);
+}
+.site-footer .logo {
+  color: var(--ivory);
+}
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 32px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.footer-note {
+  max-width: 340px;
+  margin: 12px 0 0;
+  font-family: var(--f-reading);
+  font-size: 15px;
+}
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  font-size: 14px;
+}
+.footer-links a:hover {
+  color: var(--ivory);
+}
+.credit {
+  max-width: 1200px;
+  margin: 40px auto 0;
+  padding-top: 20px;
+  border-top: 1px solid rgba(251, 247, 239, 0.12);
+  font-size: 13px;
+}
+.credit strong {
+  color: var(--ivory);
+  font-weight: 500;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 720px) {
+  .bookcase {
+    --shelf-h: 180px;
+    --side: 12px;
+    --head: 36px;
+    padding: 12px 10px 0;
+  }
+  .case-wall--left { left: 10px; }
+  .case-wall--right { right: 10px; }
+  .case-base { margin: 0 -10px; }
+  .case-slot--decor { display: none; }
+  .about {
+    grid-template-columns: 1fr;
+  }
+  .about-art {
+    max-width: 260px;
+    margin: 0 auto;
+  }
+  .site-header nav a[href="/#shelves"] {
+    display: none;
+  }
+}
+
+/* Small, quiet way into the private studio */
+.site-header .lock-link {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--muted);
+  opacity: 0.7;
+  transition: opacity 0.2s, background 0.2s, color 0.2s;
+}
+.site-header .lock-link:hover,
+.site-header .lock-link:focus-visible {
+  opacity: 1;
+  color: var(--ink);
+  background: rgba(43, 30, 22, 0.06);
+}
