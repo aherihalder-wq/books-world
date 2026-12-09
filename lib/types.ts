@@ -133,6 +133,8 @@ export interface SiteSettings {
   roles: string[];
   links: { instagram: string; youtube: string; linkedin: string; portfolio: string };
   creditLine: string;
+  /** Your own photo for “About the author”, as a media: reference. */
+  photo?: string;
 }
 
 export interface LibraryData {

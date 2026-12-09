@@ -12,7 +12,7 @@ import { KeyGate, PublishButton } from "./Publish";
 const NAV = [
   { href: "/studio", label: "My books", icon: "book" },
   { href: "/studio/media", label: "Media library", icon: "image" },
-  { href: "/studio/settings", label: "Shelves & profile", icon: "settings" },
+  { href: "/studio/settings", label: "Profile & shelves", icon: "settings" },
 ];
 
 export function StudioShell({ children }: { children: React.ReactNode }) {

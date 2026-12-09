@@ -4,13 +4,13 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { artUri } from "@/lib/art";
-import { isPublic, publishedChapters } from "@/lib/content";
+import { isPublic, publishedChapters, resolveSrc } from "@/lib/content";
 import { useLibrary } from "@/lib/store";
 import { Bookcase } from "./Bookcase";
 import { SiteFooter, SiteHeader, SOCIALS } from "./SiteChrome";
 
 export function LibraryHome() {
-  const { data, ready } = useLibrary();
+  const { data, media, ready } = useLibrary();
   const [query, setQuery] = useState("");
   const [shelfFilter, setShelfFilter] = useState<string>("all");
 
@@ -108,7 +108,12 @@ export function LibraryHome() {
 
       <section className="about" id="about">
         <div className="about-art">
-          <div className="about-portrait" style={{ backgroundImage: `url("${artUri("window", "dusk")}")` }} />
+          <div
+            className="about-portrait"
+            role={data.settings.photo ? "img" : undefined}
+            aria-label={data.settings.photo ? `Photo of ${data.settings.authorName}` : undefined}
+            style={{ backgroundImage: `url("${(data.settings.photo && resolveSrc(data.settings.photo, media)) || artUri("window", "dusk")}")` }}
+          />
           <span className="about-tape" />
         </div>
         <div className="about-text">

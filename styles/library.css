@@ -628,9 +628,24 @@
   .about {
     grid-template-columns: 1fr;
   }
+  .about {
+    gap: 36px;
+    padding-top: 56px;
+  }
   .about-art {
-    max-width: 260px;
+    width: min(360px, 88vw);
     margin: 0 auto;
+  }
+  .about-portrait {
+    border-width: 10px;
+    border-bottom-width: 40px;
+  }
+  .about-text {
+    text-align: center;
+  }
+  .about-text .roles,
+  .about-links {
+    justify-content: center;
   }
   .site-header nav a[href$="#shelves"] {
     display: none;

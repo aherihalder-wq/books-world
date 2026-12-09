@@ -97,7 +97,10 @@ export function buildPublication(data: LibraryData, media: MediaAsset[]) {
   const books = data.books.filter(isPublic).map((b) => ({ ...b, chapters: publishedChapters(b) }));
   const files: { path: string; base64: string }[] = [];
   const outMedia: MediaAsset[] = [];
-  for (const id of mediaIds(books)) {
+  const ids = mediaIds(books);
+  const photo = data.settings.photo;
+  if (photo?.startsWith("media:")) ids.add(photo.slice(6));
+  for (const id of ids) {
     const asset = media.find((m) => m.id === id);
     if (!asset) continue;
     const m = /^data:([^;,]+)(;base64)?,(.*)$/s.exec(asset.src);

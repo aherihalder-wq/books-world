@@ -1,16 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Confirm } from "@/components/studio/Pickers";
 import { Icon } from "@/components/ui/Icon";
-import { slugify } from "@/lib/content";
+import { artUri } from "@/lib/art";
+import { resolveSrc, slugify } from "@/lib/content";
+import { fileToAsset } from "@/lib/media";
 import { useLibrary } from "@/lib/store";
 
 export default function SettingsPage() {
-  const { data, ready, updateSettings, addShelf, updateShelf, deleteShelf, moveShelf, removeSamples } = useLibrary();
+  const { data, media, ready, updateSettings, addMedia, addShelf, updateShelf, deleteShelf, moveShelf, removeSamples } = useLibrary();
   const [newShelf, setNewShelf] = useState("");
   const [notice, setNotice] = useState("");
   const [confirmSamples, setConfirmSamples] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const photoInput = useRef<HTMLInputElement>(null);
   if (!ready) return null;
 
   const s = data.settings;
@@ -26,9 +30,73 @@ export default function SettingsPage() {
       <header className="dash-head">
         <div>
           <p className="eyebrow">Settings</p>
-          <h1>Shelves &amp; profile</h1>
+          <h1>Profile &amp; shelves</h1>
         </div>
       </header>
+
+      <section className="panel">
+        <div className="panel-head">
+          <h2>Your profile</h2>
+          <p>Your name and photo appear on every book cover, in “About the author” and in the footer. Change them here and they change everywhere.</p>
+        </div>
+        <div className="profile-photo">
+          <div
+            className="profile-photo-frame"
+            style={{ backgroundImage: `url("${(s.photo && resolveSrc(s.photo, media)) || artUri("window", "dusk")}")` }}
+          />
+          <div className="profile-photo-actions">
+            <strong>{s.photo ? "Your photo" : "Add your photo"}</strong>
+            <span>A portrait works best. JPG or PNG.</span>
+            <div>
+              <button className="btn btn-sm btn-primary" type="button" onClick={() => photoInput.current?.click()} disabled={uploading}>
+                <Icon name="upload" size={14} /> {uploading ? "Adding…" : s.photo ? "Change photo" : "Upload photo"}
+              </button>
+              {s.photo && (
+                <button className="btn btn-sm btn-ghost" type="button" onClick={() => updateSettings({ photo: undefined })}>
+                  <Icon name="trash" size={14} /> Remove
+                </button>
+              )}
+            </div>
+            <input
+              ref={photoInput}
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              hidden
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                e.target.value = "";
+                if (!file) return;
+                setUploading(true);
+                try {
+                  const asset = addMedia({ ...(await fileToAsset(file, "Profile")), alt: `Photo of ${s.authorName}` });
+                  updateSettings({ photo: `media:${asset.id}` });
+                  flash("Photo added");
+                } catch (err) {
+                  flash(err instanceof Error ? err.message : "That picture could not be added.");
+                } finally {
+                  setUploading(false);
+                }
+              }}
+            />
+          </div>
+        </div>
+        <div className="form-grid two">
+          <label className="field"><span>Your name</span><input className="input" value={s.authorName} onChange={(e) => updateSettings({ authorName: e.target.value })} /></label>
+          <label className="field"><span>Library name</span><input className="input" value={s.libraryName} onChange={(e) => updateSettings({ libraryName: e.target.value })} /></label>
+          <label className="field"><span>Roles (comma separated)</span><input className="input" value={s.roles.join(", ")} onChange={(e) => updateSettings({ roles: e.target.value.split(",").map((x) => x.trim()).filter(Boolean) })} /></label>
+          <label className="field"><span>Credit line</span><input className="input" value={s.creditLine} onChange={(e) => updateSettings({ creditLine: e.target.value })} /></label>
+          <label className="field span-2"><span>Bio</span><textarea className="textarea" rows={4} value={s.bio} onChange={(e) => updateSettings({ bio: e.target.value })} /></label>
+        </div>
+        <h3 className="panel-sub">Links</h3>
+        <div className="form-grid two">
+          {(["instagram", "youtube", "linkedin", "portfolio"] as const).map((k) => (
+            <label key={k} className="field">
+              <span>{k === "youtube" ? "YouTube" : k === "linkedin" ? "LinkedIn" : k[0].toUpperCase() + k.slice(1)}</span>
+              <input className="input" type="url" value={s.links[k]} placeholder="https://" onChange={(e) => updateSettings({ links: { ...s.links, [k]: e.target.value } })} />
+            </label>
+          ))}
+        </div>
+      </section>
 
       <section className="panel">
         <div className="panel-head">
@@ -71,29 +139,6 @@ export default function SettingsPage() {
           <input className="input" value={newShelf} onChange={(e) => setNewShelf(e.target.value)} placeholder="New shelf name, e.g. Poems" />
           <button className="btn" type="submit"><Icon name="plus" size={15} /> Add shelf</button>
         </form>
-      </section>
-
-      <section className="panel">
-        <div className="panel-head">
-          <h2>About the author</h2>
-          <p>Shown in the “About the author” section and the footer of your library.</p>
-        </div>
-        <div className="form-grid two">
-          <label className="field"><span>Your name</span><input className="input" value={s.authorName} onChange={(e) => updateSettings({ authorName: e.target.value })} /></label>
-          <label className="field"><span>Library name</span><input className="input" value={s.libraryName} onChange={(e) => updateSettings({ libraryName: e.target.value })} /></label>
-          <label className="field"><span>Roles (comma separated)</span><input className="input" value={s.roles.join(", ")} onChange={(e) => updateSettings({ roles: e.target.value.split(",").map((x) => x.trim()).filter(Boolean) })} /></label>
-          <label className="field"><span>Credit line</span><input className="input" value={s.creditLine} onChange={(e) => updateSettings({ creditLine: e.target.value })} /></label>
-          <label className="field span-2"><span>Bio</span><textarea className="textarea" rows={4} value={s.bio} onChange={(e) => updateSettings({ bio: e.target.value })} /></label>
-        </div>
-        <h3 className="panel-sub">Links</h3>
-        <div className="form-grid two">
-          {(["instagram", "youtube", "linkedin", "portfolio"] as const).map((k) => (
-            <label key={k} className="field">
-              <span>{k === "youtube" ? "YouTube" : k === "linkedin" ? "LinkedIn" : k[0].toUpperCase() + k.slice(1)}</span>
-              <input className="input" type="url" value={s.links[k]} placeholder="https://" onChange={(e) => updateSettings({ links: { ...s.links, [k]: e.target.value } })} />
-            </label>
-          ))}
-        </div>
       </section>
 
       <section className="panel">
