@@ -1,16 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { PublishButton } from "@/components/studio/Publish";
 import { Icon } from "@/components/ui/Icon";
 import { artUri } from "@/lib/art";
 import { isPublic, publishedChapters, resolveSrc } from "@/lib/content";
+import { fileToAsset } from "@/lib/media";
 import { useLibrary } from "@/lib/store";
 import { Bookcase } from "./Bookcase";
 import { SiteFooter, SiteHeader, SOCIALS } from "./SiteChrome";
 
 export function LibraryHome() {
-  const { data, media, ready } = useLibrary();
+  const { data, media, ready, readOnly } = useLibrary();
   const [query, setQuery] = useState("");
   const [shelfFilter, setShelfFilter] = useState<string>("all");
 
@@ -125,6 +127,7 @@ export function LibraryHome() {
             ))}
           </div>
           <p className="about-bio">{s.bio}</p>
+          {!readOnly && <OwnerProfileTools />}
           <div className="about-links">
             {SOCIALS.map((x) =>
               s.links[x.key] ? (
@@ -138,6 +141,58 @@ export function LibraryHome() {
       </section>
 
       <SiteFooter />
+    </div>
+  );
+}
+
+/** Only shown to you (studio unlocked on this device), never to visitors. */
+function OwnerProfileTools() {
+  const { data, addMedia, updateSettings } = useLibrary();
+  const s = data.settings;
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState("");
+
+  return (
+    <div className="owner-tools">
+      <p className="owner-tools-head"><Icon name="lock" size={12} /> Only you can see this</p>
+      <label className="field">
+        <span>Your name</span>
+        <input className="input" value={s.authorName} onChange={(e) => updateSettings({ authorName: e.target.value })} />
+      </label>
+      <div className="owner-tools-row">
+        <button className="btn btn-sm" type="button" disabled={busy} onClick={() => input.current?.click()}>
+          <Icon name="upload" size={14} /> {busy ? "Adding…" : s.photo ? "Change photo" : "Upload photo"}
+        </button>
+        {s.photo && (
+          <button className="btn btn-sm btn-ghost" type="button" onClick={() => updateSettings({ photo: undefined })}>
+            <Icon name="trash" size={14} /> Remove photo
+          </button>
+        )}
+        <PublishButton />
+      </div>
+      <p className="owner-tools-note">{note || "Changes show here right away. Press Publish to website so everyone sees them."}</p>
+      <input
+        ref={input}
+        type="file"
+        accept="image/png,image/jpeg,image/webp,image/gif"
+        hidden
+        onChange={async (e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (!file) return;
+          setBusy(true);
+          try {
+            const asset = addMedia({ ...(await fileToAsset(file, "Profile")), alt: `Photo of ${s.authorName}` });
+            updateSettings({ photo: `media:${asset.id}` });
+            setNote("Photo added. Press Publish to website so everyone sees it.");
+          } catch (err) {
+            setNote(err instanceof Error ? err.message : "That picture could not be added.");
+          } finally {
+            setBusy(false);
+          }
+        }}
+      />
     </div>
   );
 }

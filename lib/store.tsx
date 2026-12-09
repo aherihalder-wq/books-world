@@ -21,6 +21,8 @@ interface LibraryApi {
   ready: boolean;
   data: LibraryData;
   media: MediaAsset[];
+  /** True for visitors to the live website: they can only read. */
+  readOnly: boolean;
   saveError: string | null;
 
   createBook(input?: Partial<Book>): Book;
@@ -166,6 +168,7 @@ export function LibraryProvider({ children }: { children: React.ReactNode }) {
     ready,
     data,
     media,
+    readOnly,
     saveError,
 
     createBook(input = {}) {
